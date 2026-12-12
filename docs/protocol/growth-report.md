@@ -75,6 +75,13 @@ tasks: array[N] of {
 **`wb_wechat_oa_subscribe_task`**（公众号订阅任务）。两者已补进 `probeKnownTasks`，
 该账号的 `tasks` 探针随即从「认识 2/4」升到「4/4」，drift 归空、状态转绿。
 
+**2026-12-13 再补一个（1.13.20）**：同一账号后来只解锁 **3 个**码——
+`first_buddy` / `RichMeow_Chat` / **`wb_finder_follow`**（视频号关注任务）。
+`wb_*` 前缀这批码是「微信私域引流」家族，与公众号订阅同源；补档后 3/3 认识。
+
+**由此得到的分母用法**：detail 里的 `老码在册 K/N`，**N 就是线上二进制老码表的长度**
+（10 → 1.13.18，12 → 1.13.19，13 → 1.13.20）。看到 N 不符先怀疑"未部署"，再怀疑上游。
+
 **结论**：`probeKnownTasks` 的维护动作 = 每次 `tasks` 探针的 drift 列出新码时，把它按实测原样
 （大小写照抄，匹配侧不区分）补进表 + 在本文件记一句语义。这样一来 drift 只在**真的出现新码**时非空，
 而「老码消失」不会再被误判成异常。
@@ -139,6 +146,7 @@ module: { enabled: bool }
 | 日期 | 发现 | 处置 |
 |---|---|---|
 | 2026-10-22 | `buddy.id` 恒为 0；真实键名 `instance_id` | 已修 `Buddy` 的 json tag + 补 `TestBuddyInfoMissingInstanceID`；`probeBuddy` 保留 id≤0 判黄作为长期看门狗 |
+| 2026-12-13 | 早期账号任务码新增 `wb_finder_follow`（视频号关注） | 已补 `probeKnownTasks`（1.13.20）+ `TestProbeTasks_FinderFollowTaskFullyKnown` |
 
 ## 5. 关联的待验证项
 

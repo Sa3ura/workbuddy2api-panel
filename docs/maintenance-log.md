@@ -588,3 +588,36 @@ drift 归空、状态转绿。这也验证了 1.13.18 的设计意图：**drift 
 **测试**：`TestProbeTasks_RealEarlyStageSetFullyKnown` 钉住这套实测四码集合
 （`first_buddy` / `Library_read` / `RichMeow_Chat` / `wb_wechat_oa_subscribe_task`）——
 上游哪天改名，这条测试会先红。
+
+## 1.13.20：补录 `wb_finder_follow`，并确认「老码分母」是线上版本指纹（2026-12-13）
+
+**症状**：账号池健康卡片又出现黄条，`yellow 1876c6b1 cn`：
+
+```
+tasks  247ms  任务码 3 个，其中 2 个不认识（认识率 33%）；老码在册 1/10
+漂移项：RichMeow_Chat, wb_finder_follow
+```
+
+**两个结论，一好一坏**：
+
+| 观察 | 结论 |
+|---|---|
+| `老码在册 1/10` 的分母是 **10** | 线上跑的是 **1.13.18**（10 个老码），**1.13.19 还没部署** —— 否则分母是 12、`RichMeow_Chat` 也不会出现在漂移里 |
+| `wb_finder_follow` 不在任何老码表里 | **真·新码**，需要补档 |
+
+也就是说：这条黄条是「一半没部署 + 一半真的补档」的叠加，不是协议出问题。
+
+**修法**：`wb_finder_follow`（视频号关注任务，与 `wb_wechat_oa_subscribe_task`
+同属私域引流类成长任务）补进 `probeKnownTasks`，老码表 12 → 13。该账号补档后
+3/3 认识（100%），drift 归空，转绿。
+
+**顺手记一条诊断法**（比翻版本号快）：`tasks` 探针 detail 里的 `老码在册 K/N`
+的 **N 就是线上二进制的老码表长度**。N=10 → 1.13.18；N=12 → 1.13.19；N=13 → 1.13.20。
+以后看到 `K/N` 跟自己记忆里的表长不一致，先怀疑没部署，再怀疑上游。
+
+**判据再确认**：`wb_*` 前缀这批码（`wb_wechat_oa_subscribe_task`、`wb_finder_follow`）
+是「微信私域任务」家族，只在高成长账号出现；它们缺失**不构成**漂移，出现才算新码。
+所以黄/绿只看 `不认识比例 < 50%`，老码在册数只作参考展示。
+
+**测试**：`TestProbeTasks_FinderFollowTaskFullyKnown` 钉住这套实测三码集合
+（`first_buddy` / `RichMeow_Chat` / `wb_finder_follow`）→ 绿 + drift 空 + `认识 3`。

@@ -142,6 +142,10 @@ var probeKnownTasks = []string{
 	// 补进老码表后该账号的 tasks 探针从「2/4 认识」升到「4/4 认识」。
 	"RichMeow_Chat",
 	"wb_wechat_oa_subscribe_task",
+	// 2026-12-13 实测（`yellow 1876c6b1` 只解锁 3 个任务时冒出的第三个码）：
+	// 视频号关注任务，与上面的公众号订阅同属「私域引流」类成长任务。
+	// 补进后该账号 tasks 从「1/3 认识（33%，判黄）」回到全绿。
+	"wb_finder_follow",
 }
 
 // probeKnownModels 长期存在的模型名，用于模型目录漂移判定（同 probeKnownTasks 逻辑）。

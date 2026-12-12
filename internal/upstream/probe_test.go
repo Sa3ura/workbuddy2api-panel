@@ -288,3 +288,26 @@ func TestProbeTasks_RealEarlyStageSetFullyKnown(t *testing.T) {
 		t.Errorf("detail=%q 应表明 4 个码全部认识", out.detail)
 	}
 }
+
+// TestProbeTasks_FinderFollowTaskFullyKnown 钉住 2026-12-13 实测（`yellow 1876c6b1`）：
+// 该账号只解锁 3 个任务 —— first_buddy / RichMeow_Chat / wb_finder_follow。
+// wb_finder_follow 是 1.13.20 才补进老码表的；此前 1/3 认识（33%）会判黄。
+func TestProbeTasks_FinderFollowTaskFullyKnown(t *testing.T) {
+	c := fakeUpstream(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(okEnvelope(`{"tasks":[
+			{"task_code":"first_buddy"},{"task_code":"RichMeow_Chat"},
+			{"task_code":"wb_finder_follow"}
+		]}`)))
+	})
+
+	out := probeTasks(context.Background(), c, probeTestAuth("u1", false))
+	if out.status != ProbeGreen {
+		t.Fatalf("want green, got %s (%s)", out.status, out.detail)
+	}
+	if len(out.drift) != 0 {
+		t.Errorf("三个码都已入档，drift 应为空，got %v", out.drift)
+	}
+	if !strings.Contains(out.detail, "认识 3") {
+		t.Errorf("detail=%q 应表明 3 个码全部认识", out.detail)
+	}
+}
